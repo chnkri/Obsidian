@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Obsidian</string>
+    <string name="launcher_label">Obsidian Home</string>
+    <string name="notif_channel_new_apps_name">New App Detection</string>
+    <string name="notif_channel_new_apps_desc">Alerts when newly installed apps are automatically styled with your active dark icon theme.</string>
+    <string name="notif_new_app_title">New app themed: %1$s</string>
+    <string name="notif_new_app_body">Dark icon ready in %1$s style. Tap to customize or pin to home.</string>
+    <plurals name="notif_multi_apps_title">
+        <item quantity="one">%1$d new app themed</item>
+        <item quantity="other">%1$d new apps themed</item>
+    </plurals>
+    <string name="notif_multi_apps_body">Dark icons generated in %1$s style. Tap to review.</string>
+</resources>

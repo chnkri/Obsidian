@@ -1,0 +1,6 @@
+{
+  "name": "Obsidian",
+  "description": "Dark icon themer and OLED launcher companion for Galaxy S26 Ultra with automatic new-app detection",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
