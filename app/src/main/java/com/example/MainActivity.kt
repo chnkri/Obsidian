@@ -396,20 +396,30 @@ private fun ObsidianRootScreen(viewModel: ObsidianViewModel) {
 
     if (state.showGuideSheet) {
         val canOpenThemePark = remember(context) {
-            try {
-                val pm = context.packageManager
-                pm.getLaunchIntentForPackage("com.samsung.android.themedesigner") != null ||
-                    pm.getLaunchIntentForPackage("com.samsung.android.goodlock") != null
-            } catch (_: Exception) {
-                false
-            }
+            LauncherApplyHelper.isThemeParkOrGoodLockInstalled(context)
         }
+        val isSamsung = remember { LauncherApplyHelper.isSamsungDevice() }
         OneUiGuideSheet(
             isDefaultHome = state.isDefaultHome,
+            isSamsungDevice = isSamsung,
+            isExportingAll = state.isExportingAll,
+            activeThemeName = state.previewConfig.theme.displayName,
             currentLauncher = state.currentLauncher,
             canOpenThemePark = canOpenThemePark,
             onSetDefaultHome = viewModel::openDefaultHomePicker,
-            onOpenThemePark = { LauncherApplyHelper.openThemeParkOrGoodLock(context) },
+            onOpenThemePark = {
+                if (!LauncherApplyHelper.openThemeParkOrGoodLock(context)) {
+                    LauncherApplyHelper.openThemeParkInStore(context)
+                }
+            },
+            onOpenThemeParkStore = {
+                if (!LauncherApplyHelper.openThemeParkInStore(context)) {
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar("Open Galaxy Store and search for Good Lock → Theme Park")
+                    }
+                }
+            },
+            onExportAllToGallery = viewModel::exportAllToGallery,
             onPreviewLauncher = { viewModel.setShowLauncherPreview(true) },
             onDismiss = { viewModel.setShowGuideSheet(false) },
         )

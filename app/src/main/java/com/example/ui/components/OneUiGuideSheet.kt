@@ -19,10 +19,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,10 +46,15 @@ import com.example.engine.LauncherCapability
 @Composable
 fun OneUiGuideSheet(
     isDefaultHome: Boolean,
+    isSamsungDevice: Boolean,
+    isExportingAll: Boolean,
+    activeThemeName: String,
     currentLauncher: LauncherCapability?,
     canOpenThemePark: Boolean,
     onSetDefaultHome: () -> Unit,
     onOpenThemePark: () -> Unit,
+    onOpenThemeParkStore: () -> Unit,
+    onExportAllToGallery: () -> Unit,
     onPreviewLauncher: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -68,82 +75,142 @@ fun OneUiGuideSheet(
                 .padding(bottom = 24.dp),
         ) {
             Text(
-                text = "1-Click Icon Pack Switching",
+                text = "Apply Icons on One UI Home",
                 style = MaterialTheme.typography.headlineMedium,
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = currentLauncher?.note
-                    ?: "Choose how you want to apply Smoked Glass and dark icon packs.",
+                    ?: "Choose how to apply Smoked Glass icons on your phone.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(18.dp))
 
             GuideOptionCard(
+                icon = Icons.Rounded.Palette,
+                badge = "KEEP ONE UI HOME",
+                title = "1. Apply via Good Lock → Theme Park",
+                body = "Obsidian is registered as a Smoked Glass icon pack. Open Theme Park → Icon → Create new → Iconpack → Obsidian → Apply.",
+            )
+            Spacer(Modifier.height(10.dp))
+            GuideOptionCard(
+                icon = Icons.Rounded.Download,
+                badge = "FULL MONOCHROME",
+                title = "2. Save All PNGs to Gallery",
+                body = "Saves every app's exact monochrome $activeThemeName icon into Pictures/Obsidian so you can swap any individual icon inside Theme Park.",
+            )
+            Spacer(Modifier.height(10.dp))
+            GuideOptionCard(
                 icon = Icons.Rounded.Home,
                 badge = if (isDefaultHome) "LIVE NOW" else "TRUE 1-CLICK",
-                title = "1. Obsidian Home Launcher",
-                body = "Set Obsidian as your default Home app. Every tap on a pack instantly changes all app icons — plus a built-in quick switcher right on your Home screen.",
-            )
-            Spacer(Modifier.height(10.dp))
-            GuideOptionCard(
-                icon = Icons.Rounded.PushPin,
-                badge = "ONE UI HOME",
-                title = "2. Pin Styled Shortcuts",
-                body = "Android blocks apps from silently overwriting Samsung One UI Home icons. Keep One UI Home and tap any app → Pin Dark Icon to Home Screen.",
-            )
-            Spacer(Modifier.height(10.dp))
-            GuideOptionCard(
-                icon = Icons.Rounded.Palette,
-                badge = "GOOD LOCK",
-                title = "3. Theme Park PNG Export",
-                body = "Tap Export PNG on any app to save a crisp 512×512 Smoked Glass or OLED squircle directly into Files/Gallery for Samsung Theme Park.",
+                title = "3. Use Obsidian Home Launcher",
+                body = "Want instant 1-click icon pack switching without Good Lock? Set Obsidian Home as your default launcher.",
             )
 
             Spacer(Modifier.height(20.dp))
 
-            Button(
-                onClick = {
-                    onDismiss()
-                    onSetDefaultHome()
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
-                    .testTag("guide_set_home_button"),
-                shape = RoundedCornerShape(16.dp),
-            ) {
-                Icon(Icons.Rounded.Home, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = if (isDefaultHome) "Manage Default Home App" else "Set Obsidian as Default Home",
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-            if (canOpenThemePark) {
-                Spacer(Modifier.height(8.dp))
-                Surface(
+            if (canOpenThemePark || isSamsungDevice) {
+                Button(
                     onClick = {
                         onDismiss()
-                        onOpenThemePark()
+                        if (canOpenThemePark) onOpenThemePark() else onOpenThemeParkStore()
                     },
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
+                        .height(52.dp)
+                        .testTag("guide_open_theme_park_button"),
+                    shape = RoundedCornerShape(16.dp),
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Palette, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = if (canOpenThemePark) "Open Good Lock / Theme Park" else "Get Theme Park (Galaxy Store)",
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+
+            Surface(
+                onClick = {
+                    if (!isExportingAll) onExportAllToGallery()
+                },
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("guide_export_all_button"),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    if (isExportingAll) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "Open Good Lock / Theme Park",
+                            text = "Saving icons to Gallery…",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    } else {
+                        Icon(
+                            Icons.Rounded.Download,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = "Save All $activeThemeName Icons to Gallery",
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
             }
+
+            Spacer(Modifier.height(8.dp))
+
+            Surface(
+                onClick = {
+                    onDismiss()
+                    onSetDefaultHome()
+                },
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("guide_set_home_button"),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        Icons.Rounded.Home,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = if (isDefaultHome) "Manage Default Home App" else "Set Obsidian Home as Default",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+
             Spacer(Modifier.height(8.dp))
             Surface(
                 onClick = {
@@ -151,7 +218,7 @@ fun OneUiGuideSheet(
                     onPreviewLauncher()
                 },
                 shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -161,7 +228,7 @@ fun OneUiGuideSheet(
                     Text(
                         text = "Try 1-Click Switcher in Preview",
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

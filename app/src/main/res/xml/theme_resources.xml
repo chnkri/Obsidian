@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Theme version="1">
+    <Label value="Obsidian" />
+    <Wallpaper image="img_hero_obsidian_1798252005871" />
+    <LockScreenWallpaper image="img_hero_obsidian_1798252005871" />
+    <ThemePreview image="ic_glass_back" />
+    <ThemePreviewWork image="ic_glass_back" />
+    <ThemePreviewMenu image="ic_glass_upon" />
+    <DockMenuAppIcon selector="ic_glass_back" />
+    <AppIcon name="ic_glass_back" />
+</Theme>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <iconback img1="ic_glass_back" />
+    <iconmask img1="ic_glass_mask" />
+    <iconupon img1="ic_glass_upon" />
+    <scale factor="0.76" />
+</resources>

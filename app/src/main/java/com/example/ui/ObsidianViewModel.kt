@@ -58,6 +58,7 @@ data class ObsidianUiState(
     val showLauncherPreview: Boolean = false,
     val isScanning: Boolean = false,
     val isApplying: Boolean = false,
+    val isExportingAll: Boolean = false,
     val isDefaultHome: Boolean = false,
     val hasNotificationPermission: Boolean = false,
     val currentLauncher: LauncherCapability? = null,
@@ -100,6 +101,7 @@ private data class LocalUiFlags(
     val showLauncherPreview: Boolean = false,
     val isScanning: Boolean = false,
     val isApplying: Boolean = false,
+    val isExportingAll: Boolean = false,
     val isDefaultHome: Boolean = false,
     val hasNotifPerm: Boolean = false,
     val currentLauncher: LauncherCapability? = null,
@@ -143,6 +145,7 @@ class ObsidianViewModel(application: Application) : AndroidViewModel(application
             showLauncherPreview = flags.showLauncherPreview,
             isScanning = flags.isScanning,
             isApplying = flags.isApplying,
+            isExportingAll = flags.isExportingAll,
             isDefaultHome = flags.isDefaultHome,
             hasNotificationPermission = flags.hasNotifPerm,
             currentLauncher = flags.currentLauncher,
@@ -381,6 +384,26 @@ class ObsidianViewModel(application: Application) : AndroidViewModel(application
             _messages.emit(
                 if (ok) "Exported 512px PNG for ${app.label} (ready for Theme Park)"
                 else "Couldn't export icon PNG",
+            )
+        }
+    }
+
+    fun exportAllToGallery() {
+        if (flagsFlow.value.isExportingAll) return
+        val apps = uiState.value.apps
+        val style = uiState.value.previewConfig
+        if (apps.isEmpty()) {
+            viewModelScope.launch { _messages.emit("No apps ready to export yet") }
+            return
+        }
+        flagsFlow.update { it.copy(isExportingAll = true) }
+        viewModelScope.launch {
+            val saved = repository.exportAllIconsToGallery(apps, style)
+            flagsFlow.update { it.copy(isExportingAll = false) }
+            val folder = style.theme.displayName
+            _messages.emit(
+                if (saved > 0) "Saved $saved $folder icons to Pictures/Obsidian"
+                else "Batch Gallery export requires Android 10+ (use single PNG export instead)",
             )
         }
     }
