@@ -1,7 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <version>1</version>
+    <version>2</version>
     <category title="Smoked Glass" />
+    <item drawable="ic_dark_phone" />
+    <item drawable="ic_dark_messages" />
+    <item drawable="ic_dark_camera" />
+    <item drawable="ic_dark_gallery" />
+    <item drawable="ic_dark_settings" />
+    <item drawable="ic_dark_clock" />
+    <item drawable="ic_dark_calendar" />
+    <item drawable="ic_dark_calculator" />
+    <item drawable="ic_dark_browser" />
+    <item drawable="ic_dark_files" />
+    <item drawable="ic_dark_contacts" />
+    <item drawable="ic_dark_music" />
+    <item drawable="ic_dark_mail" />
+    <item drawable="ic_dark_maps" />
+    <item drawable="ic_dark_notes" />
+    <item drawable="ic_dark_store" />
+    <item drawable="ic_dark_weather" />
+    <category title="Overlays" />
     <item drawable="ic_glass_back" />
     <item drawable="ic_glass_upon" />
 </resources>

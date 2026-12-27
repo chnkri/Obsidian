@@ -1,7 +1,9 @@
 package com.example
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.content.res.XmlResourceParser
 import androidx.test.core.app.ApplicationProvider
 import com.example.engine.IconThemeEngine
 import com.example.model.DarkIconTheme
@@ -87,5 +89,47 @@ class ObsidianLogicTest {
 
         assertEquals("1 new app themed", one)
         assertEquals("3 new apps themed", three)
+    }
+
+    @Test
+    fun `theme park appfilter mappings and dark smoked glass overlays are valid`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val res = context.resources
+
+        val referencedDrawables = mutableSetOf<String>()
+        val parser: XmlResourceParser = res.getXml(R.xml.appfilter)
+        var event = parser.eventType
+        while (event != XmlResourceParser.END_DOCUMENT) {
+            if (event == XmlResourceParser.START_TAG) {
+                when (parser.name) {
+                    "iconback", "iconmask", "iconupon" ->
+                        parser.getAttributeValue(null, "img1")?.let(referencedDrawables::add)
+                    "item" ->
+                        parser.getAttributeValue(null, "drawable")?.let(referencedDrawables::add)
+                }
+            }
+            event = parser.next()
+        }
+        parser.close()
+
+        assertTrue("Expected core dark icon mappings in appfilter.xml", referencedDrawables.size >= 20)
+        referencedDrawables.forEach { name ->
+            val id = res.getIdentifier(name, "drawable", context.packageName)
+            assertTrue("Missing drawable referenced by appfilter.xml: $name", id != 0)
+            if (name != "ic_glass_mask") {
+                val bmp = BitmapFactory.decodeResource(res, id)
+                assertTrue("Failed to decode $name", bmp != null)
+                assertEquals("Outer corner of $name should be transparent", 0, Color.alpha(bmp.getPixel(2, 2)))
+            }
+        }
+
+        val uponBmp = BitmapFactory.decodeResource(res, R.drawable.ic_glass_upon)
+        val centerPixel = uponBmp.getPixel(uponBmp.width / 2, uponBmp.height / 2)
+        assertTrue("ic_glass_upon center alpha should be dark smoked (>=150)", Color.alpha(centerPixel) >= 150)
+        assertTrue("ic_glass_upon center luminance should be dark (<=0.30)", Color.luminance(centerPixel) <= 0.30f)
+
+        val maskBmp = BitmapFactory.decodeResource(res, R.drawable.ic_glass_mask)
+        assertEquals("ic_glass_mask center should be transparent", 0, Color.alpha(maskBmp.getPixel(maskBmp.width / 2, maskBmp.height / 2)))
+        assertEquals("ic_glass_mask corner should be opaque", 255, Color.alpha(maskBmp.getPixel(2, 2)))
     }
 }
